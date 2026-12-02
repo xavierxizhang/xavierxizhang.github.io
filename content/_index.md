@@ -8,7 +8,7 @@ football_photo:
   caption: "I played left back at Shandong University."
 ---
 
-I am currently an **Honours student in Economics** at the University of Queensland (UQ), supervised by Dr Allan Hernandez Chanto and Prof Claudio Mezzetti. I am research-oriented, with a particular interest in **microeconomic theory**, and I aspire to pursue a top PhD program in the United States and contribute to the world.
+I recently completed **Honours in Economics** at the University of Queensland (UQ) and received the **best thesis award**. My supervisors are Dr Allan Hernandez Chanto and Prof Claudio Mezzetti, and I continue to work with them as a RA. I am interested in **microeconomic theory**, and I aspire to pursue a top PhD program in the United States and contribute to the world.
 
 I am also an **academic tutor** in both the School of Economics and the School of Mathematics and Physics at UQ; you can find more information about my teaching in the **“Teaching”** section.
 
