@@ -11,6 +11,8 @@ title: "Research"
 
 ### Collective purchasing under private information: Efficiency and cost recovery
 
+*2026 Synergies Economic Consulting Honours Prize (best thesis award)*
+
 [PDF working paper version](/files/Xi_Zhang_Working_Paper.pdf)
 
 **Abstract**
