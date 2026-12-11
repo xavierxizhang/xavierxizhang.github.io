@@ -14,13 +14,6 @@
   <p class="cv-status" role="status">Loading CV&hellip;</p>
   <noscript><p class="cv-status">Please <a href="{{ $pdf }}">open the PDF</a> to read the CV.</p></noscript>
 </div>
-{{ with .RegularPages }}
-<nav class="cv-pages" aria-label="CV pages">
-  {{ range . }}
-  <a href="{{ .RelPermalink }}">{{ .Title }}</a>
-  {{ end }}
-</nav>
-{{ end }}
 {{ $script := resources.Get "js/cv.js" | minify | fingerprint }}
 <script type="module" src="{{ $script.RelPermalink }}" integrity="{{ $script.Data.Integrity }}" crossorigin="anonymous"></script>
 {{ end }}
