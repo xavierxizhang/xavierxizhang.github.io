@@ -1,0 +1,12 @@
+{{ define "main" }}
+{{ $video := .Params.video | relURL }}
+<a class="cv-back" href="{{ .Parent.RelPermalink }}">&larr; Back to CV</a>
+<header class="page-header">
+  <h1>{{ .Title }}</h1>
+</header>
+<video class="cv-video" controls playsinline preload="metadata" width="1920" height="1080" aria-label="{{ .Title }}">
+  <source src="{{ $video }}" type="video/mp4">
+  <p>Your browser does not support embedded video. <a href="{{ $video }}">Open the video</a>.</p>
+</video>
+<p class="cv-video-open"><a href="{{ $video }}" target="_blank" rel="noopener">Open video in a new tab &nearr;</a></p>
+{{ end }}

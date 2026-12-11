@@ -28,6 +28,42 @@
   font-size: 16px;
 }
 
+.cv-pages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 20px 0 0;
+  font-size: 16px;
+}
+
+.cv-pages a,
+.cv-back,
+.cv-video-open a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.cv-back {
+  display: inline-block;
+  margin-top: 24px;
+  color: var(--secondary);
+  font-size: 16px;
+}
+
+.cv-video {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+  background: #000;
+}
+
+.cv-video-open {
+  margin-top: 12px;
+  color: var(--secondary);
+  font-size: 14px;
+}
+
 .cv-viewer {
   height: calc(100vh - 200px);
   min-height: 720px;
