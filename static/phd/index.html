@@ -48,11 +48,15 @@ main{display:grid;grid-template-columns:minmax(0,1fr) var(--panel);height:calc(1
 .pin strong,.cluster strong{position:absolute;letter-spacing:-.28px;white-space:nowrap;font-size:.84rem;line-height:18px;color:#263b59;text-shadow:0 0 3px #fff,0 0 3px white,0 0 3px #fff,1px 1px #fff,-1px -1px #fff;pointer-events:auto;font-weight:630}
 .pin:hover,.cluster:hover,.hi,.active{z-index:2}.pin:hover svg,.pin.hi svg,.pin.active svg{transform:scale(1.23)}
 .pin.active:after{content:"";position:absolute;inset:-3px -6px -1px;border:2px solid var(--s);background:color-mix(in srgb,var(--s) 14%, transparent);border-radius:50%;z-index:-1}
+.pin .nearCount{position:absolute;z-index:1;top:-10px;right:-12px;min-width:22px;height:22px;padding:0 4px;display:grid;place-items:center;background:#25354a;color:white;border:2px solid white;border-radius:12px;font-size:.78rem;line-height:1;font-weight:670;box-shadow:0 1px 4px #12223d36}
 .cluster{width:35px;height:35px;border-radius:50%;background:var(--s)!important;color:white;box-shadow:0 0 0 6px color-mix(in srgb,var(--s) 18%, transparent),0 3px 7px #14366535;border:2.5px solid white;margin:-18px 0 0 -18px;font-size:1rem;font-weight:650;transition:box-shadow .15s ease}
 .cluster:hover,.cluster.hi{box-shadow:0 0 0 10px color-mix(in srgb,var(--s) 23%, transparent),0 2px 10px #0b203846}
 #popup{z-index:6;width:290px;max-width:95%;border-radius:14px;overflow:auto;overscroll-behavior:contain;max-height:80%;padding:6px}
 #popup .flex{justify-content:space-between;padding:4px 6px 7px 10px;font-size:.88rem}
 #popup .opt{width:100%;padding:10px 11px;text-align:left;justify-content:flex-start;gap:10px;font-size:.89rem}#popup .opt svg{margin-left:auto;color:var(--muted)}
+#popup .opt[aria-current=true]{color:#244673;background:#eef4fc;font-weight:630}
+#popup .opt[aria-current=true] svg{color:currentColor;stroke-width:2.5}
+#popup .opt[aria-current=true]:hover{background:#e2ecfa}
 #side{position:relative;border-left:1px solid #dfe5ec;background:#fff;display:flex;flex-direction:column;overflow:hidden;min-height:0;box-shadow:-3px 0 18px #233d5810;z-index:2}
 #directory,#detail{display:flex;flex-direction:column;flex:1;min-height:0}
 #sidehead{padding:25px 23px 19px;border-bottom:1px solid var(--line)}
@@ -262,5 +266,5 @@ dialog p{color:#596a80;font-size:.94rem;margin:10px 0 16px}.check{display:flex;a
 </main>
 <dialog id="modal"></dialog><div id="notice" role="status" hidden></div>
 <div id="wait" role="status"><div><i></i><h2>PhD Atlas · Fall 2027</h2><span>Loading the application map…</span><noscript>Enable JavaScript to view the map.</noscript></div></div>
-<script src="./atlas.js?v=2" defer></script>
+<script src="./atlas.js?v=3" defer></script>
 </body></html>

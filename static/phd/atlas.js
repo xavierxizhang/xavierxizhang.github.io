@@ -365,41 +365,56 @@ function draw(){
  const intersects=([x,y,w,h],rs,pad=2)=>rs.some(([a,b,c,d])=>x<a+c+pad&&x+w+pad>a&&y<b+d+pad&&y+h+pad>b);
  const obstacles=['overview','legend','nav'].map(id=>{let b=$(id);return [b.offsetLeft,b.offsetTop,b.offsetWidth,b.offsetHeight]});
  const points=visible.map(s=>{const [x,y]=geo(s.at);return {x,y,m:[s]}}).filter(p=>p.x>-25&&p.y>-14&&p.x<W+25&&p.y<H+35);
- let limit=small?31:40;
+ const limit=small?31:40;
+ // Keep the selected campus first in its group, at its actual location.
+ // Nearby campuses must stay in the menu even after zooming into a school.
+ const selectedLimit=small?42:49;
  for(;;){
-  let mini=limit,pair;
+  let mini=Infinity,pair;
   for(let a=0;a<points.length;a++)for(let b=a+1;b<points.length;b++){
-   const l=points[a],r=points[b];if([...l.m,...r.m].some(s=>s.id===active))continue;
+   const l=points[a],r=points[b];
+   const focused=l.m[0].id===active||r.m[0].id===active;
    const dist=Math.hypot(l.x-r.x,l.y-r.y);
-   if(dist<mini){mini=dist;pair=[a,b]}
+   if(dist<(focused?selectedLimit:limit)&&dist<mini){mini=dist;pair=[a,b]}
   }
   if(!pair)break;
   const [i,j]=pair,l=points[i],r=points[j],n=l.m.length+r.m.length;
-  points[i]={x:(l.x*l.m.length+r.x*r.m.length)/n,y:(l.y*l.m.length+r.y*r.m.length)/n,m:l.m.concat(r.m)};
+  if(l.m[0].id===active)points[i]={...l,m:l.m.concat(r.m)};
+  else if(r.m[0].id===active)points[i]={...r,m:r.m.concat(l.m)};
+  else points[i]={x:(l.x*l.m.length+r.x*r.m.length)/n,y:(l.y*l.m.length+r.y*r.m.length)/n,m:l.m.concat(r.m)};
   points.splice(j,1)
  }
  clusters=points;
  const boxes=[...obstacles,...taken];
- for(const {x,y,m} of points)boxes.push(m.length>1?[x-21,y-21,42,42]:[x-15,y-37,30,40]);
+ for(const {x,y,m} of points)boxes.push(m[0].id===active?[x-24,y-48,54,53]:m.length>1?[x-21,y-21,42,42]:[x-15,y-37,30,40]);
  const names=[];
  const preferred=[13,12,20,14,3,0,21,16,19,4,10];
  points.sort((a,b)=>(a.m[0].id===active?-99:preferred.indexOf(a.m[0].id)<0?99:preferred.indexOf(a.m[0].id))-(b.m[0].id===active?-99:preferred.indexOf(b.m[0].id)<0?99:preferred.indexOf(b.m[0].id)));
  const frag=document.createDocumentFragment();
  for(let {x,y,m} of points){
   const multi=m.length>1,s=m[0],selected=s.id===active;
-  if(!selected&&active!==null&&Math.hypot(x-geo(school(active).at)[0],y-geo(school(active).at)[1])<33)continue;
-  const k=m.map(primary),st=multi?(k.includes('offer')?'offer':k.includes('interview')?'interview':k.includes('waiting')?'waiting':k[0]):k[0];
+  const cluster=multi&&!selected;
+  const k=m.map(primary),st=cluster?(k.includes('offer')?'offer':k.includes('interview')?'interview':k.includes('waiting')?'waiting':k[0]):k[0];
   const b=document.createElement('button');
-  b.className=(multi?'cluster':'pin')+(selected?' active':'');
+  b.className=(cluster?'cluster':'pin')+(selected?' active':'');
   b.style.cssText='left:'+x+'px;top:'+y+'px;--s:'+color(st);
   b.dataset.ids=m.map(s=>s.id).join(' ');
   const title=multi?plural(m.length,'university',' 所院校').replace('universitys','universities')+' · '+m.map(s=>s.short).join(', '):s.name+' · '+s.city;
   b.title=title;b.setAttribute('aria-label',title);
-  b.innerHTML=multi?String(m.length):'<svg viewBox="0 0 32 40" width="30" height="38"><path d="M16 38C13.2 34.9 2 24.7 2 15.7a14 14 0 1 1 28 0C30 24.7 18.8 34.9 16 38Z" stroke="white" stroke-width="2.2" fill="currentColor"/><circle cx="16" cy="15.5" r="5.1" fill="white"/></svg>';
-  if(!multi&&(selected||!small||scale>.58||preferred.includes(s.id))){
+  b.innerHTML=cluster?String(m.length):'<svg viewBox="0 0 32 40" width="30" height="38"><path d="M16 38C13.2 34.9 2 24.7 2 15.7a14 14 0 1 1 28 0C30 24.7 18.8 34.9 16 38Z" stroke="white" stroke-width="2.2" fill="currentColor"/><circle cx="16" cy="15.5" r="5.1" fill="white"/></svg>';
+  if(multi){
+   b.setAttribute('aria-controls','popup');b.setAttribute('aria-expanded','false');
+   if(selected){
+    const count=document.createElement('span');count.className='nearCount';count.textContent=String(m.length);
+    b.append(count);
+    b.title=s.short+' · '+t('Choose a nearby university','切换附近院校')+' · '+title;
+    b.setAttribute('aria-label',b.title)
+   }
+  }
+  if(!cluster&&(selected||!small||scale>.58||preferred.includes(s.id))){
    const name=s.short;
    ctx.font='610 '+(small?12:13.5)+'px -apple-system,BlinkMacSystemFont,sans-serif';
-   const w=Math.ceil(ctx.measureText(name).width)+6,h=18,dx=selected?26:small?13:17;
+   const w=Math.ceil(ctx.measureText(name).width)+6,h=18,dx=selected?(multi?34:26):small?13:17;
    let spots=[[x+dx,y-32],[x-w-dx,y-32],[x-w/2,y+4],[x-w/2,y-58]];
    if([14,20].includes(s.id))spots=[spots[2],spots[0],spots[1],spots[3]];
    if(small&&[0,12].includes(s.id))spots=[spots[2],spots[0],spots[1],spots[3]];if([4,3].includes(s.id))spots=[spots[1],spots[3],spots[2],spots[0]];
@@ -410,7 +425,7 @@ function draw(){
     b.append(label);names.push([...spot,w,h])
    }
   }
-  b.onclick=e=>{e.stopPropagation();if(multi)groupMenu(m,x,y);else openSchool(s.id)};
+  b.onclick=e=>{e.stopPropagation();if(multi)groupMenu(m,x,y,b);else openSchool(s.id)};
   for(const on of [true,false])b[on?'onmouseenter':'onmouseleave']=()=>{for(const r of $('list').children)r.classList.toggle('hi',on&&m.some(p=>p.id===+r.dataset.id))};
   frag.append(b)
  }
@@ -426,16 +441,32 @@ function draw(){
  }
  $('minus').disabled=view.zoom<=1;$('plus').disabled=view.zoom>=maxZoom
 }
-function groupMenu(m,x,y){
- popup.hidden=false;
- popup.innerHTML='<div class="flex"><b>'+t(m.length+' universities',m.length+' 所院校')+'</b>'+btn('hide','x',t('Close','关闭'))+'</div>'+m.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(s=>'<button class="opt" data-id="'+s.id+'">'+dot(primary(s))+s.name.replace(' (Vancouver)','')+icon('right',15)+'</button>').join('');
- popup.style.left=Math.max(6,Math.min(W-popup.offsetWidth-8,x>W/2?x-popup.offsetWidth-24:x+24))+'px';
+let menuPin=null;
+function groupMenu(m,x,y,pin){
+ if(menuPin===pin&&!popup.hidden){hidePopup(true);return}
+ hidePopup();
+ menuPin=pin;pin.setAttribute('aria-expanded','true');
+ const options=m.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(s=>{
+  const current=s.id===active;
+  return '<button class="opt" data-id="'+s.id+'"'+(current?' aria-current="true"':'')+'>'+dot(primary(s))+html(s.name.replace(' (Vancouver)',''))+icon(current?'check':'right',16)+'</button>'
+ });
+ popup.innerHTML='<div class="flex"><b>'+t(m.length+' universities',m.length+' 所院校')+'</b>'+btn('hide','x',t('Close','关闭'))+'</div>'+options.join('');
+ popup.hidden=false;popup.scrollTop=0;
+ const gap=pin.classList.contains('active')?36:24;
+ popup.style.left=Math.max(6,Math.min(W-popup.offsetWidth-8,x>W/2?x-popup.offsetWidth-gap:x+gap))+'px';
  popup.style.top=Math.max(5,Math.min(H-popup.offsetHeight-8,y-popup.offsetHeight/2))+'px';
- $('hide').onclick=hidePopup;
+ $('hide').onclick=()=>hidePopup(true);
  for(const opt of popup.querySelectorAll('.opt'))opt.onclick=()=>openSchool(+opt.dataset.id);
  $('hide').focus({preventScroll:true})
 }
-function hidePopup(){popup.hidden=true}
+function hidePopup(restoreFocus=false){
+ popup.hidden=true;
+ if(menuPin){
+  menuPin.setAttribute('aria-expanded','false');
+  if(restoreFocus&&menuPin.isConnected)menuPin.focus({preventScroll:true});
+  menuPin=null
+ }
+}
 const pointers=new Map();let basis=null;
 function track(){
  const a=[...pointers.values()],l=a[0],r=a[1]||l;
@@ -469,7 +500,7 @@ map.onkeydown=e=>{
   e.preventDefault();view.x+=e.key==='ArrowLeft'?-off:e.key==='ArrowRight'?off:0;view.y+=e.key==='ArrowUp'?-off:e.key==='ArrowDown'?off:0;draw()
  }
 };
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').open){if(!popup.hidden)hidePopup();else if(active!==null)goBack();else if(category)selectCategory('')}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').open){if(!popup.hidden)hidePopup(true);else if(active!==null)goBack();else if(category)selectCategory('')}});
 function resize(){
  W=map.clientWidth;H=map.clientHeight;ratio=Math.min(2,devicePixelRatio||1);small=window.innerWidth<=760;
  canvas.width=Math.ceil(W*ratio);canvas.height=Math.ceil(H*ratio);hidePopup();draw()
