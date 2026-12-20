@@ -73,10 +73,10 @@ function selectCategory(key){
  $('sidehead').querySelector('h1').focus({preventScroll:true})
 }
 function drawSummary(isHidden){
- const specs=[['all','file','#245edb','#e9f0ff'],['interview','chat','#8556d4','#f2ecfe'],['offer','award','#10896a','#e1f6ef']];
- $('overview').innerHTML=specs.filter(([key])=>key==='all'||!isHidden).map(([key,k,c,b])=>{
+ const specs=[['all','file'],['interview','chat'],['offer','award']];
+ $('overview').innerHTML=specs.filter(([key])=>key==='all'||!isHidden).map(([key,k])=>{
   const n=apps.filter(p=>inCategory(p,key)).length,l=categoryName(key);
-  return '<button type="button" class="metric" data-category="'+key+'" aria-controls="directory" aria-pressed="'+(key===category)+'" title="'+t('Show programs · ','查看项目 · ')+l+'" style="--fg:'+c+';--tint:'+b+'"><span>'+icon(k,21)+'</span><div><b>'+n+'</b><small>'+l+'</small></div>'+icon('right',15)+'</button>'
+  return '<button type="button" class="metric" data-category="'+key+'" aria-controls="directory" aria-pressed="'+(key===category)+'" title="'+t('Show programs · ','查看项目 · ')+l+'"><span>'+icon(k,21)+'</span><div><b>'+n+'</b><small>'+l+'</small></div>'+icon('right',15)+'</button>'
  }).join('');
  for(const b of $('overview').children)b.onclick=()=>selectCategory(b.dataset.category)
 }
