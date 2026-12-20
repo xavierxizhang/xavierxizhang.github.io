@@ -239,6 +239,20 @@ function goBack(){
   document.querySelector('[data-program="'+last+'"]')?.focus({preventScroll:true})
  }else closeSchool()
 }
+// Keep map and directory labels compact. Expand the region only in the detail header.
+const regionNames={
+ AZ:['Arizona','亚利桑那州'], CA:['California','加利福尼亚州'], CT:['Connecticut','康涅狄格州'],
+ IL:['Illinois','伊利诺伊州'], MA:['Massachusetts','马萨诸塞州'], MI:['Michigan','密歇根州'],
+ NC:['North Carolina','北卡罗来纳州'], NJ:['New Jersey','新泽西州'], NY:['New York','纽约州'],
+ PA:['Pennsylvania','宾夕法尼亚州'], RI:['Rhode Island','罗得岛州'], TX:['Texas','得克萨斯州'],
+ WI:['Wisconsin','威斯康星州'], BC:['British Columbia','不列颠哥伦比亚省'], ON:['Ontario','安大略省']
+};
+function fullLocation(city){
+ const code=city.slice(-2),region=regionNames[code];
+ const country=code==='BC'||code==='ON'?t('Canada','加拿大'):t('USA','美国');
+ const parts=region?[city.slice(0,-4),t(...region),country]:[city,country];
+ return parts.join(t(', ','，'))
+}
 function detail(){
  const s=school(active),ps=category?results.filter(p=>p.school===active):progs(s);
  const p=selectedProgram?progs(s).find(x=>x.id===selectedProgram):ps.length===1?ps[0]:null;
@@ -246,7 +260,7 @@ function detail(){
  const list=deep?(category?results:ps):visible,j=list.indexOf(deep?p:s),n=list.length;
  const back=category?t(categoryName(category),'返回'+categoryName(category)+'列表'):deep?t('All programs','返回项目列表'):t('All universities','返回院校列表');
  const nav='<div class="sectionHead"><button class="back" id="back">'+icon('left')+back+'</button><div class="flex">'+btn('prev','left',deep?t('Previous program','上一个项目'):t('Previous university','上一所'))+(deep&&j>=0?'<span class="pageNo">'+(j+1)+' / '+n+'</span>':'')+btn('next','right',deep?t('Next program','下一个项目'):t('Next university','下一所'))+'</div></div>';
- const identity='<div class="identity">'+mark(s)+'<div><h2>'+html(s.name)+'</h2><div class="location flex">'+icon('pin',15)+html(s.city)+', '+(/, (BC|ON)$/.test(s.city)?t('Canada','加拿大'):t('USA','美国'))+'</div></div></div>';
+ const identity='<div class="identity">'+mark(s)+'<div><h2>'+html(s.name)+'</h2><div class="location flex">'+icon('pin',15)+html(fullLocation(s.city))+'</div></div></div>';
  const body=p?'<article class="prog" data-current="'+p.id+'"><h3>'+html(p.title)+'</h3>'+(D.owner?dueLine(p):'')+timeline(p)+sharedPanel(p)+(D.owner?editPanel(p):'')+'</article>':
   '<div class="detailLabel">'+t('Choose a program','选择申请项目')+'<span class="nprog">'+ps.length+'</span></div>'+ps.map(q=>'<button class="choice" data-program="'+q.id+'"><span><span class="choiceName">'+html(q.title)+'</span><span class="stateLine">'+dot(q.status)+stateText(q.status)+'</span></span>'+icon('right')+'</button>').join('');
  $('detail').innerHTML=nav+'<div class="scroll">'+identity+body+'</div>';
