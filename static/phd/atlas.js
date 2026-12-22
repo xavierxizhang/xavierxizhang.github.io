@@ -204,7 +204,7 @@ function future(p){
 function sharedPanel(p){
  const content=p.sharedNote||'';
  if(!D.owner&&!content.trim())return '';
- const title=t('Shared notes','分享备注');
+ const title=t('Note','备注');
  const body=D.owner?
   '<textarea id="publicNote" aria-label="'+title+'" rows="3" maxlength="2000" placeholder="'+t('Add a note for readers…','写给导师和朋友的备注…')+'">'+html(content)+'</textarea><div class="noteCaption">'+icon('eye',15)+t('Visible to readers','保存后读者可见')+'<span id="publicSave"></span></div>':
   '<p class="sharedText">'+html(content)+'</p>';
