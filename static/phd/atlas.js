@@ -13,6 +13,8 @@ const codes={
  waiting:['Awaiting decision','等待结果','#2863db'],interview:['Interview','面试','#8856ce'],waitlist:['Waitlisted','候补','#c17914'],offer:['Offer','收到录取','#0a9874'],accepted:['Accepted','已接受录取','#007e65'],declined:['Declined','谢绝录取','#677b92'],rejected:['Rejected','未录取','#c34c60'],withdrawn:['Withdrawn','已撤回','#708090'],check:['Follow-up','待跟进','#e78722'],submitted:['Submitted','已提交','#527fb2'],pending:['Unconfirmed','待确认','#8993a1'],hidden:['Not shared','未公开','#8993a1']
 };
 const icons={
+ list:'<path d="M8 5h13M8 12h13M8 19h13M3 5h.1M3 12h.1M3 19h.1" stroke-width="2.2"/>',
+ map:'<path d="M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16M15 5v16"/>',
  link:'<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
  note:'<path d="M15 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11l5-5V5a2 2 0 0 0-2-2zM8 8h8M8 12h5m2 9v-6h6"/>',
  eye:'<path d="M2 12c2-4 5.4-7 10-7s8 3 10 7c-2 4-5.4 7-10 7s-8-3-10-7Z"/><circle cx="12" cy="12" r="3"/>',
@@ -61,45 +63,149 @@ function categoryName(key){
 function inCategory(p,key){
  return key==='all'||p.steps.some(step=>step.key===key)
 }
+// On phones the map, program sheet and school details share one viewport.
+const phone=matchMedia('(max-width:760px), (max-width:960px) and (max-height:500px) and (pointer:coarse)');
+const main=document.querySelector('main');
+let nearby=null,nearScroll=0;
+function syncPanes(){
+ const reading=active!==null||!!nearby;
+ const listed=phone.matches&&!!category&&!reading;
+ main.classList.toggle('listed',listed);
+ main.classList.toggle('inSchool',reading);
+ $('directory').hidden=reading||phone.matches&&!category;
+ $('detail').hidden=!reading;
+ map.inert=phone.matches&&reading;
+ map.tabIndex=listed?-1:0;
+ pins.inert=$('nav').inert=listed;
+}
+function focusCampus(id){
+ (pins.querySelector('[data-ids~="'+id+'"]')||map).focus({preventScroll:true})
+}
+function nearbySchools(focusId){
+ const rows=nearby.map(s=>{
+  const ps=progs(s),state=primary(s);
+  const status=ps.every(p=>p.status===state)?dot(state)+stateText(state):t('Mixed statuses','多种状态');
+  return '<button class="school" data-id="'+s.id+'">'+mark(s)+'<span class="copy"><span class="name">'+html(s.name)+'</span><span class="meta">'+html(s.city)+' · <span class="stateLine">'+status+'</span></span></span><span class="caret">'+icon('right')+'</span></button>'
+ });
+ $('detail').innerHTML='<div class="sectionHead"><button class="back" id="back">'+icon('left')+t('Back to map','返回地图')+'</button></div>'+
+  '<div class="scroll nearby"><h2>'+t(rows.length+' universities',rows.length+' 所院校')+'</h2>'+rows.join('')+'</div>';
+ $('back').onclick=goBack;
+ const box=$('detail').querySelector('.nearby');
+ box.scrollTop=nearScroll;
+ for(const row of box.querySelectorAll('button'))row.onclick=()=>{nearScroll=box.scrollTop;openSchool(+row.dataset.id)};
+ if(focusId!==undefined)(box.querySelector('[data-id="'+focusId+'"]')||$('back')).focus({preventScroll:true})
+}
+function phoneNav(deep){
+ const back=category?categoryName(category):deep?t('All programs','所有项目'):nearby?t('Nearby universities','附近院校'):t('Back to map','返回地图');
+ return '<div class="sectionHead"><button class="back" id="back">'+icon('left')+back+'</button>'+
+  '<button id="locate" aria-expanded="false" aria-controls="campusMap">'+icon('map')+t('Location','位置')+'</button></div>'
+}
+function locateCampus(){
+ const mini=$('campusMap');
+ if(!mini||mini.hidden||active===null||!mini.clientWidth)return;
+ const s=school(active),w=mini.clientWidth,h=mini.clientHeight,r=Math.min(devicePixelRatio||1,2);
+ mini.width=Math.round(w*r);mini.height=Math.round(h*r);
+ const c=mini.getContext('2d'),x=w/2,y=h/2+7;
+ paintLand(c,w,h,r,Math.min(w/300,h/155),x,y,{x:s.at[0],y:s.at[1]});
+ c.save();c.translate(x-12,y-29);c.scale(.75,.75);
+ const shape=new Path2D('M16 38C13.2 34.9 2 24.7 2 15.7a14 14 0 1 1 28 0C30 24.7 18.8 34.9 16 38Z');
+ c.lineWidth=2;c.strokeStyle='#fff';c.fillStyle=color(primary(s));c.fill(shape);c.stroke(shape);
+ c.fillStyle='#fff';c.beginPath();c.arc(16,15,5,0,Math.PI*2);c.fill();c.restore();
+ c.textAlign='center';c.font='620 13px -apple-system,BlinkMacSystemFont,sans-serif';c.fillStyle='#203957';c.fillText(s.short,x,y+15);
+ c.font='12px -apple-system,BlinkMacSystemFont,sans-serif';c.textAlign='right';c.fillText('Natural Earth',w-8,h-7)
+}
+function wireLocation(){
+ const button=$('locate'),mini=$('campusMap');
+ button.onclick=()=>{
+  mini.hidden=!mini.hidden;
+  button.setAttribute('aria-expanded',String(!mini.hidden));
+  button.innerHTML=icon('map')+(mini.hidden?t('Location','位置'):t('Hide map','收起地图'));
+  if(!mini.hidden){mini.parentElement.scrollTop=0;locateCampus()}
+ }
+}
+// Tapping Map and dragging the sheet header down use the same return path.
+const sheetHead=$('sidehead');
+let dragStart=null;
+sheetHead.addEventListener('pointerdown',e=>{
+ if(!phone.matches||!category||!e.isPrimary||e.button!==0||e.target.closest('button,.find'))return;
+ sheetHead.setPointerCapture(e.pointerId);dragStart=e.clientY
+});
+sheetHead.addEventListener('pointermove',e=>{
+ if(dragStart!==null&&sheetHead.hasPointerCapture(e.pointerId))$('side').style.transform='translateY('+Math.max(0,e.clientY-dragStart)+'px)'
+});
+function releaseSheet(e){
+ if(dragStart===null||!e.isPrimary)return;
+ const dismiss=e.type==='pointerup'&&e.clientY-dragStart>54;
+ dragStart=null;$('side').style.removeProperty('transform');
+ if(dismiss&&phone.matches&&category)selectCategory('')
+}
+for(const event of ['pointerup','pointercancel','lostpointercapture'])sheetHead.addEventListener(event,releaseSheet);
+phone.addEventListener('change',()=>{
+ dragStart=null;$('side').style.removeProperty('transform');
+ nearby=null;
+ if(category)filter='';
+ else if(phone.matches){filter='';$('q').value='';ascending=true}
+ metrics();refresh();resize()
+});
 function selectCategory(key){
+ const previous=category;
  if(!category)universityView={query:$('q').value,filter,ascending,scroll:active===null?$('list').scrollTop:scrolled,view:{...(active===null?view:lastView)}};
  category=key;filter=key?'':universityView.filter;
  $('q').value=key?'':universityView.query;
  ascending=key?true:universityView.ascending;
- active=null;selectedProgram=null;document.querySelector('main').classList.remove('inSchool');
- $('directory').hidden=false;$('detail').hidden=true;
- view=key?{...origin}:{...universityView.view};
+ active=null;selectedProgram=null;nearby=null;
+ view=key&&!phone.matches?{...origin}:{...universityView.view};
  metrics();refresh();
  $('list').scrollTop=key?0:universityView.scroll;
- $('sidehead').querySelector('h1').focus({preventScroll:true})
+ if(phone.matches){
+  const target=key?$('toSchools'):$('overview').querySelector('[data-category="'+previous+'"]');
+  target?.focus({preventScroll:true})
+ }else $('sidehead').querySelector('h1').focus({preventScroll:true})
 }
 function drawSummary(isHidden){
  const specs=[['all','file'],['interview','chat'],['offer','award']];
  $('overview').innerHTML=specs.filter(([key])=>key==='all'||!isHidden).map(([key,k])=>{
   const n=apps.filter(p=>inCategory(p,key)).length,l=categoryName(key);
+  const label=phone.matches&&n===1?t({all:'Application',interview:'Interview',offer:'Offer'}[key],l):l;
+  if(phone.matches)return '<button type="button" class="metric" data-category="'+key+'" aria-controls="directory" aria-expanded="'+(key===category)+'" aria-pressed="'+(key===category)+'" aria-label="'+n+' '+label+'"><div><b>'+n+(key==='all'?icon('list',17):'')+'</b><small>'+label+icon('right',14)+'</small></div></button>';
   return '<button type="button" class="metric" data-category="'+key+'" aria-controls="directory" aria-pressed="'+(key===category)+'" title="'+t('Show programs · ','查看项目 · ')+l+'"><span>'+icon(k,21)+'</span><div><b>'+n+'</b><small>'+l+'</small></div>'+icon('right',15)+'</button>'
  }).join('');
- for(const b of $('overview').children)b.onclick=()=>selectCategory(b.dataset.category)
+ for(const b of $('overview').children)b.onclick=()=>selectCategory(phone.matches&&b.dataset.category===category?'':b.dataset.category)
 }
 function sideControls(){
  const back=$('toSchools');
- back.hidden=!category;back.innerHTML=icon('left',16)+t('Universities','返回院校列表');
+ if(phone.matches){
+  if(back.parentElement===sheetHead)sheetHead.querySelector('.titlebar').append(back);
+  back.innerHTML=icon('map',17)+t('Map','地图');
+  back.setAttribute('aria-label',t('Back to map','返回地图'))
+ }else{
+  if(back.parentElement!==sheetHead)sheetHead.prepend(back);
+  back.removeAttribute('aria-label');
+  back.innerHTML=icon('left',16)+t('Universities','返回院校列表')
+ }
+ back.hidden=!category;
  back.onclick=()=>selectCategory('');
  $('directory').dataset.category=category;
  $('q').placeholder=category?t('Search universities or programs','搜索学校或项目'):t('Search universities','搜索学校或项目');
  $('q').setAttribute('aria-label',$('q').placeholder);
+ if(phone.matches)$('q').placeholder=t('Search','搜索学校或项目');
  $('sort').innerHTML=icon('sort',16)+(ascending?'A–Z':'Z–A')
 }
 function categoryDirectory(q){
  const total=apps.filter(p=>inCategory(p,category));
  results=total.filter(p=>{
+  if(phone.matches&&filter&&p.status!==filter)return false;
   const s=school(p.school);
   return [s.name,s.city,s.short,s.mark,p.title,s.keywords.replace(/\b(fuqua|stern|gsb|booth|rotman)\b/gi,'')].join(' ').toLowerCase().includes(q)
  }).sort((a,b)=>(ascending?1:-1)*(school(a.school).name.localeCompare(school(b.school).name,'en')||a.title.localeCompare(b.title,'en')));
  visible=Array.from(new Set(results.map(p=>school(p.school))));
  if(active!==null&&!visible.includes(school(active)))visible.push(school(active));
- $('heading').textContent=categoryName(category);
- $('count').textContent=results.length===total.length?String(total.length):results.length+' / '+total.length;
+ if(phone.matches){
+  $('heading').textContent=category==='all'?t('All applications','全部申请'):categoryName(category);
+  const n=results.length,u=new Set(results.map(p=>p.school)).size;
+  $('count').textContent=total.length?t(n+(n===1?' program':' programs')+' · '+u+(u===1?' university':' universities'),n+' 个项目 · '+u+' 所院校'):''
+ }else $('heading').textContent=categoryName(category);
+ if(!phone.matches)$('count').textContent=results.length===total.length?String(total.length):results.length+' / '+total.length;
  $('sort').hidden=!total.length;$('q').closest('.find').hidden=!total.length;
  $('list').innerHTML=results.map(p=>{
   const s=school(p.school),milestone=p.steps.find(step=>step.key===category);
@@ -112,7 +218,11 @@ function categoryDirectory(q){
   const meta=p.status==='hidden'?'':'<span class="meta">'+(event?'<span class="prior">'+event+(p.status===category?'<span>·</span>':icon('right',13))+'</span>':'')+'<span class="stateLine">'+dot(p.status)+stateText(p.status)+'</span></span>';
   return '<button class="school programRow" data-id="'+s.id+'" data-pid="'+p.id+'">'+mark(s)+'<span class="copy"><span class="name">'+html(s.name.replace(' (Vancouver)',''))+'</span><span class="programTitle">'+html(p.title)+'</span>'+meta+'</span><span class="caret">'+icon('right',17)+'</span></button>'
  }).join('');
- if(!total.length){
+ if(phone.matches&&!results.length){
+  const reason=total.length?t('No matches','没有匹配结果'):category==='offer'?t('No offers yet','暂无录取'):t('No interviews yet','暂无面试');
+  $('list').innerHTML='<div class="empty"><h3>'+reason+'</h3><button id="allPrograms" class="secondary">'+t('View all '+apps.length+' applications','查看全部 '+apps.length+' 个申请项目')+'</button></div>';
+  $('allPrograms').onclick=()=>selectCategory('all')
+ }else if(!total.length){
   const interview=category==='interview';
   const heading=interview?t('No interviews recorded yet','暂时没有面试记录'):t('No offers recorded yet','暂时没有录取记录');
   const hint=interview?t('Programs will appear here after an interview is recorded.','项目记录面试后，就会出现在这里。'):t('Programs will appear here after an offer is recorded.','项目记录录取后，就会出现在这里。');
@@ -136,15 +246,22 @@ function metrics(){
  
 const present=Object.keys(codes).filter(k=>apps.some(p=>p.status===k));
  $('legend').hidden=isHidden;
- $('filter').parentElement.hidden=isHidden||!!category;
- const keys=[...new Set(['waiting','interview','offer',...present])].filter(k=>k!=='hidden'||present.includes(k));
+ $('filter').parentElement.hidden=isHidden||!!category&&!(phone.matches&&category==='all');
+ const keys=phone.matches?present:[...new Set(['waiting','interview','offer',...present])].filter(k=>k!=='hidden'||present.includes(k));
  $('legend').innerHTML=keys.map(k=>'<span class="key">'+dot(k)+(k==='waiting'?t('Awaiting','等待结果'):stateText(k))+'</span>').join('');
- $('updated').innerHTML=icon('clock',15)+t('Updated ','更新于 ')+date(D.stamp)+' · '+(D.owner?t('Owner','管理版'):t('Read-only','只读'));
+ if(phone.matches)$('updated').innerHTML='<strong>'+icon('pin',15)+t(all.length+' universities',all.length+' 所院校')+'</strong><span>'+t('Updated ','更新于 ')+date(D.stamp)+'</span>';
+ else $('updated').innerHTML=icon('clock',15)+t('Updated ','更新于 ')+date(D.stamp)+' · '+(D.owner?t('Owner','管理版'):t('Read-only','只读'));
  if(!present.includes(filter))filter='';
  $('filter').innerHTML='<option value="">'+t('All statuses','全部状态')+'</option>'+options(present,filter).replace('Awaiting decision','Awaiting');
  $('filter').parentElement.classList.toggle('changed',!!filter)
 }
 function directory(){
+ syncPanes();
+ if(phone.matches&&!category){
+  visible=all;
+  $('list').replaceChildren();
+  return
+ }
  const q=$('q').value.toLowerCase().trim();
  sideControls();
  if(category)return categoryDirectory(q);
@@ -250,6 +367,9 @@ function showProgram(pid){
  selectedProgram=pid;detail();draw();$('back').focus({preventScroll:true})
 }
 function goBack(){
+ if(nearby&&active===null){
+  const id=nearby[0].id;nearby=null;refresh();focusCampus(id);return
+ }
  if(category){
   const pid=selectedProgram;closeSchool();
   const row=Array.from($('list').children).find(r=>r.dataset.pid===pid);
@@ -260,6 +380,10 @@ function goBack(){
  if(selectedProgram&&progs(school(active)).length>1){
   const last=selectedProgram;showProgram(null);
   document.querySelector('[data-program="'+last+'"]')?.focus({preventScroll:true})
+ }else if(phone.matches){
+  const id=active;closeSchool();
+  if(nearby)$('detail').querySelector('[data-id="'+id+'"]')?.focus({preventScroll:true});
+  else focusCampus(id)
  }else closeSchool()
 }
 // Keep map and directory labels compact. Expand the region only in the detail header.
@@ -316,15 +440,17 @@ function detail(){
  const deep=!!p&&(!!category||ps.length>1);
  const list=deep?(category?results:ps):visible,j=list.indexOf(deep?p:s),n=list.length;
  const back=category?t(categoryName(category),'返回'+categoryName(category)+'列表'):deep?t('All programs','返回项目列表'):t('All universities','返回院校列表');
- const nav='<div class="sectionHead"><button class="back" id="back">'+icon('left')+back+'</button><div class="flex">'+btn('prev','left',deep?t('Previous program','上一个项目'):t('Previous university','上一所'))+(deep&&j>=0?'<span class="pageNo">'+(j+1)+' / '+n+'</span>':'')+btn('next','right',deep?t('Next program','下一个项目'):t('Next university','下一所'))+'</div></div>';
+ const nav=phone.matches?phoneNav(deep):'<div class="sectionHead"><button class="back" id="back">'+icon('left')+back+'</button><div class="flex">'+btn('prev','left',deep?t('Previous program','上一个项目'):t('Previous university','上一所'))+(deep&&j>=0?'<span class="pageNo">'+(j+1)+' / '+n+'</span>':'')+btn('next','right',deep?t('Next program','下一个项目'):t('Next university','下一所'))+'</div></div>';
  const identity='<div class="identity">'+mark(s)+'<div><h2>'+html(s.name)+'</h2><div class="location flex">'+icon('pin',15)+html(fullLocation(s.city))+'</div>'+
   '<div class="campusClock flex">'+icon('clock',15)+'<time id="campusTime"></time><span>· '+t('Local time','当地时间')+'</span></div></div></div>';
  const body=p?'<article class="prog" data-current="'+p.id+'"><h3>'+html(p.title)+'</h3>'+portalLink(p)+timeline(p)+sharedPanel(p)+(D.owner?editPanel(p):'')+'</article>':
   '<div class="detailLabel">'+t('Choose a program','选择申请项目')+'<span class="nprog">'+ps.length+'</span></div>'+ps.map(q=>'<button class="choice" data-program="'+q.id+'"><span><span class="choiceName">'+html(q.title)+'</span><span class="stateLine">'+dot(q.status)+stateText(q.status)+'</span></span>'+icon('right')+'</button>').join('');
- $('detail').innerHTML=nav+'<div class="scroll">'+identity+body+'</div>';
+ const mini=phone.matches?'<canvas id="campusMap" hidden role="img" aria-label="'+html(fullLocation(s.city))+'"></canvas>':'';
+ $('detail').innerHTML=nav+'<div class="scroll">'+mini+identity+body+'</div>';
  updateCampusClock();
  $('back').onclick=goBack;
- for(const [id,inc] of [['prev',-1],['next',1]]){
+ if(phone.matches)wireLocation();
+ else for(const [id,inc] of [['prev',-1],['next',1]]){
   $(id).disabled=n<2||j<0;
   $(id).onclick=()=>{const next=list[(j+inc+n)%n];if(deep&&category)openSchool(next.school,next.id);else if(deep)showProgram(next.id);else openSchool(next.id)}
  }
@@ -337,14 +463,19 @@ function openSchool(id,pid=null){
  hidePopup();active=id;
  const matching=category?results.filter(p=>p.school===id):[];
  selectedProgram=pid||(matching.length===1?matching[0].id:null);
- document.querySelector('main').classList.add('inSchool');$('directory').hidden=true;$('detail').hidden=false;detail();
+ syncPanes();detail();
  view={x:school(id).at[0],y:school(id).at[1],zoom:Math.max(view.zoom,2.85)};
  draw();$('back').focus({preventScroll:true})
 }
 function closeSchool(){
- document.querySelector('main').classList.remove('inSchool');active=null;selectedProgram=null;view={...lastView};$('directory').hidden=false;$('detail').hidden=true;refresh();$('list').scrollTop=scrolled
+ active=null;selectedProgram=null;view={...lastView};refresh();$('list').scrollTop=scrolled
 }
-function refresh(){hidePopup();directory();if(active!==null)detail();else clearTimeout(campusTimer);draw()}
+function refresh(){
+ hidePopup();directory();
+ if(active!==null)detail();
+ else{clearTimeout(campusTimer);if(nearby)nearbySchools()}
+ draw()
+}
 function paint(){
  document.documentElement.lang=t('en','zh-CN');$('tools').className='tools '+(D.owner?'':'view');
  $('tools').innerHTML=(D.name?'<div class="person"><span class="avatar">'+html(D.name.split(/\s+/).map(n=>n[0]).join('').slice(0,2))+'</span><span class="username">'+html(D.name)+'</span></div><span class="divider"></span>':'')+'<button id="lang" class="plain">'+icon('globe',17)+t('中文','EN')+'</button>'+(D.owner?btn('dataBtn','database',t('Data','数据'),'secondary',true)+btn('shareBtn','share',t('Share','分享'),'primary',true):'');
@@ -356,8 +487,8 @@ function paint(){
  if(D.owner)tools();metrics();refresh()
 }
 $('sort').onclick=()=>{ascending=!ascending;directory();$('list').scrollTop=0};
-$('filter').onchange=e=>{filter=e.target.value;metrics();refresh();$('list').scrollTop=0;home()};
-$('q').oninput=()=>{refresh();$('list').scrollTop=0;home()};
+$('filter').onchange=e=>{filter=e.target.value;metrics();refresh();$('list').scrollTop=0;if(!phone.matches)home()};
+$('q').oninput=()=>{refresh();$('list').scrollTop=0;if(!phone.matches)home()};
 
 const map=$('map'),canvas=$('land'),ctx=canvas.getContext('2d'),pins=$('pins'),popup=$('popup');
 // Region colors identify places. Pin colors are reserved for application statuses.
@@ -399,14 +530,7 @@ function zoom(f,x=cx,y=cy){
  view.x+=(x-cx)/scale*(1-old/n);view.y+=(y-cy)/scale*(1-old/n);view.zoom=n;hidePopup();draw()
 }
 function queue(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw()})}
-function draw(){
- if(!W||!H)return;
- const top= $('overview').offsetHeight?(small?48:Math.max(100,$('overview').offsetHeight+29)):4;
- const bottom=small?12:Math.min(112,$('legend').offsetHeight+30);
- cx=W*.5;cy=H*.5+(top-bottom)*.48;
- const fit=Math.min(W/1015,Math.max(H*.52,H-top-bottom)/635);
- scale=fit*view.zoom;
- constrainView(top,bottom);map.classList.toggle('overviewOnly',view.zoom<=1)
+function paintLand(ctx,W,H,ratio,scale,cx,cy,view){
  ctx.setTransform(ratio,0,0,ratio,0,0);
  const sea=ctx.createLinearGradient(0,0,W,H);sea.addColorStop(0,'#d8eaf6');sea.addColorStop(.55,'#cde4f5');sea.addColorStop(1,'#d8ebf7');
  ctx.fillStyle=sea;ctx.fillRect(0,0,W,H);
@@ -420,6 +544,18 @@ function draw(){
  }
  ctx.strokeStyle='#accee495';ctx.lineWidth=Math.min(2,.56+scale*.21)/scale;ctx.stroke(rivers);
  ctx.restore();
+}
+function draw(){
+ if(!W||!H||phone.matches&&active!==null)return;
+ const top=small?$('overview').offsetTop+$('overview').offsetHeight+8:$('overview').offsetHeight?Math.max(100,$('overview').offsetHeight+29):4;
+ const bottom=small?Math.max(26,$('legend').offsetHeight+24):Math.min(112,$('legend').offsetHeight+30);
+ cx=W*.5;cy=H*.5+(top-bottom)*.48;
+ const fit=small?Math.min((W-8)/888,Math.max(65,H-top-bottom-34)/458):Math.min(W/1015,Math.max(H*.52,H-top-bottom)/635);
+ // Leave space for the northernmost pin above its geographic anchor, including in landscape.
+ if(small)cy=Math.max(cy,top+34+266*fit);
+ scale=fit*view.zoom;
+ constrainView(top,bottom);map.classList.toggle('overviewOnly',view.zoom<=1)
+ paintLand(ctx,W,H,ratio,scale,cx,cy,view);
  ctx.textAlign='center';ctx.textBaseline='middle';
  function spaced(s,x,y,spacing){
   const width=ctx.measureText(s).width+spacing*(s.length-1);
@@ -429,10 +565,10 @@ function draw(){
  const intersects=([x,y,w,h],rs,pad=2)=>rs.some(([a,b,c,d])=>x<a+c+pad&&x+w+pad>a&&y<b+d+pad&&y+h+pad>b);
  const obstacles=['overview','legend','nav'].map(id=>{let b=$(id);return [b.offsetLeft,b.offsetTop,b.offsetWidth,b.offsetHeight]});
  const points=visible.map(s=>{const [x,y]=geo(s.at);return {x,y,m:[s]}}).filter(p=>p.x>-25&&p.y>-14&&p.x<W+25&&p.y<H+35);
- const limit=small?31:40;
+ const limit=small?(matchMedia('(pointer:coarse)').matches?45:36):40;
  // Keep the selected campus first in its group, at its actual location.
  // Nearby campuses must stay in the menu even after zooming into a school.
- const selectedLimit=small?42:49;
+ const selectedLimit=small?45:49;
  for(;;){
   let mini=Infinity,pair;
   for(let a=0;a<points.length;a++)for(let b=a+1;b<points.length;b++){
@@ -467,7 +603,7 @@ function draw(){
   b.title=title;b.setAttribute('aria-label',title);
   b.innerHTML=cluster?String(m.length):'<svg viewBox="0 0 32 40" width="30" height="38"><path d="M16 38C13.2 34.9 2 24.7 2 15.7a14 14 0 1 1 28 0C30 24.7 18.8 34.9 16 38Z" stroke="white" stroke-width="2.2" fill="currentColor"/><circle cx="16" cy="15.5" r="5.1" fill="white"/></svg>';
   if(multi){
-   b.setAttribute('aria-controls','popup');b.setAttribute('aria-expanded','false');
+   b.setAttribute('aria-controls',small?'detail':'popup');b.setAttribute('aria-expanded','false');
    if(selected){
     const count=document.createElement('span');count.className='nearCount';count.textContent=String(m.length);
     b.append(count);
@@ -478,10 +614,10 @@ function draw(){
   if(!cluster&&(selected||!small||scale>.58||preferred.includes(s.id))){
    const name=s.short;
    ctx.font='610 '+(small?12:13.5)+'px -apple-system,BlinkMacSystemFont,sans-serif';
-   const w=Math.ceil(ctx.measureText(name).width)+6,h=18,dx=selected?(multi?34:26):small?13:17;
+   const w=Math.ceil(ctx.measureText(name).width)+6,h=18,dx=selected?(multi?34:26):small?18:17;
    let spots=[[x+dx,y-32],[x-w-dx,y-32],[x-w/2,y+4],[x-w/2,y-58]];
    if([14,20].includes(s.id))spots=[spots[2],spots[0],spots[1],spots[3]];
-   if(small&&[0,12].includes(s.id))spots=[spots[2],spots[0],spots[1],spots[3]];if([4,3].includes(s.id))spots=[spots[1],spots[3],spots[2],spots[0]];
+   if([4,3].includes(s.id))spots=[spots[1],spots[3],spots[2],spots[0]];
    const spot=spots.find(([l,u])=>l>3&&l+w<W-3&&u>2&&u+h<H-2&&!intersects([l,u,w,h],boxes,1)&&!intersects([l,u,w,h],names,2));
    if(spot){
     const label=document.createElement('strong');label.textContent=name;
@@ -536,6 +672,10 @@ function draw(){
 }
 let menuPin=null;
 function groupMenu(m,x,y,pin){
+ if(phone.matches){
+  nearby=m.slice().sort((a,b)=>a.name.localeCompare(b.name,'en'));nearScroll=0;
+  syncPanes();nearbySchools();$('back').focus({preventScroll:true});return
+ }
  if(menuPin===pin&&!popup.hidden){hidePopup(true);return}
  hidePopup();
  menuPin=pin;pin.setAttribute('aria-expanded','true');
@@ -568,7 +708,7 @@ function track(){
  basis={x:(l.x+r.x)/2-b.left,y:(l.y+r.y)/2-b.top,d:Math.hypot(l.x-r.x,l.y-r.y)}
 }
 map.onpointerdown=e=>{
- if(e.target.closest('button,#popup,.float,#nav')||e.button!==0)return;
+ if(phone.matches&&category||e.target.closest('button,#popup,.float,#nav')||e.button!==0)return;
  hidePopup();map.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});track()
 };
 map.onpointermove=e=>{
@@ -579,12 +719,12 @@ map.onpointermove=e=>{
 };
 map.onpointerup=map.onpointercancel=map.onlostpointercapture=e=>{pointers.delete(e.pointerId);track()};
 map.addEventListener('wheel',e=>{
- if(e.target.closest('#popup'))return;e.preventDefault();
+ if(e.target.closest('#popup')||phone.matches&&category)return;e.preventDefault();
  const b=map.getBoundingClientRect();zoom(Math.exp(Math.max(-.5,Math.min(.5,-e.deltaY*(e.ctrlKey?.012:.003)))),e.clientX-b.left,e.clientY-b.top)
 },{passive:false});
-map.ondblclick=e=>{if(e.target===canvas){const b=map.getBoundingClientRect();zoom(1.8,e.clientX-b.left,e.clientY-b.top)}};
+map.ondblclick=e=>{if(e.target===canvas&&!(phone.matches&&category)){const b=map.getBoundingClientRect();zoom(1.8,e.clientX-b.left,e.clientY-b.top)}};
 map.onkeydown=e=>{
- if(e.target!==map)return;
+ if(e.target!==map||phone.matches&&category)return;
  const off=64/scale;
  if(e.key==='+'||e.key==='=')zoom(1.45);
  else if(e.key==='-')zoom(1/1.45);
@@ -593,10 +733,10 @@ map.onkeydown=e=>{
   e.preventDefault();view.x+=e.key==='ArrowLeft'?-off:e.key==='ArrowRight'?off:0;view.y+=e.key==='ArrowUp'?-off:e.key==='ArrowDown'?off:0;draw()
  }
 };
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').open){if(!popup.hidden)hidePopup(true);else if(active!==null)goBack();else if(category)selectCategory('')}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').open){if(!popup.hidden)hidePopup(true);else if(active!==null||nearby)goBack();else if(category)selectCategory('')}});
 function resize(){
- W=map.clientWidth;H=map.clientHeight;ratio=Math.min(2,devicePixelRatio||1);small=window.innerWidth<=760;
- canvas.width=Math.ceil(W*ratio);canvas.height=Math.ceil(H*ratio);hidePopup();draw()
+ W=map.clientWidth;H=map.clientHeight;ratio=Math.min(2,devicePixelRatio||1);small=phone.matches;
+ canvas.width=Math.ceil(W*ratio);canvas.height=Math.ceil(H*ratio);hidePopup();draw();if(small)locateCampus()
 }
 
 paint();resize();new ResizeObserver(resize).observe(map);$('wait').remove()

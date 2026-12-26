@@ -245,6 +245,114 @@ dialog p{color:#596a80;font-size:.94rem;margin:10px 0 16px}.check{display:flex;a
 #wait i{display:block;border:3px solid #cadbf6;border-top-color:#245edb;border-radius:50%;margin:0 auto 16px;width:26px;height:26px;animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){#wait i{animation:none}}
+
+/* Phone: the map is the home screen. The three totals open a program sheet. */
+@media (max-width:760px), (max-width:960px) and (max-height:500px) and (pointer:coarse){
+ :root{--bar:53px;--gap:13px;--summary:78px;--safe:env(safe-area-inset-bottom,0px)}
+ body{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px)}
+ header{height:var(--bar);padding:0 10px 0 16px}
+ .brand{font-size:1.125rem;letter-spacing:-.65px;gap:7px}
+ .brand svg{width:27px;height:27px}
+ .brand .term{font-size:.75rem;padding-left:9px;margin-left:2px}
+ .tools .divider,.tools button span,.tools .plain svg{display:none}
+ .tools{gap:5px}.tools.view .username{font-size:.8125rem;color:#40536b}
+ .tools .plain,.tools .secondary,.tools .primary{padding-inline:6px;min-width:40px;height:40px}
+ .tools .plain{color:#304966;font-size:.84rem}
+ main{display:flex;flex-direction:column;position:relative;height:calc(100vh - var(--bar) - env(safe-area-inset-top,0px));height:calc(100dvh - var(--bar) - env(safe-area-inset-top,0px))}
+ main #map,main.inSchool #map{height:auto;flex:1;min-height:0}
+ main:not(.inSchool) #overview{display:flex;top:var(--gap);left:var(--gap);right:var(--gap);max-width:none;border-radius:15px;padding:5px;height:var(--summary);border:0}
+ #overview .metric{flex:1;min-width:0;min-height:0;justify-content:center;text-align:center;border-radius:10px;padding:0}
+ #overview .metric>span,#overview .metric>svg{display:none}
+ #overview .metric>div{display:flex;flex-direction:column;gap:4px;align-items:center}
+ #overview .metric b,#overview .metric small{display:flex;align-items:center;justify-content:center}
+ #overview .metric b{font-size:1.44rem;color:#182536;gap:6px}
+ #overview .metric small{font-size:.832rem;color:#394a5c;gap:2px;margin:0}
+ #overview .metric small svg{color:#617184}
+ #overview .metric+.metric:before{height:50%;top:25%}
+ #overview .metric[aria-pressed=true]{box-shadow:none;background:#eef2f6}
+ #overview .metric[aria-pressed=true]:before,#overview .metric[aria-pressed=true]+.metric:before{display:none}
+ #nav{right:11px;bottom:23px;gap:0;box-shadow:var(--shadow);border-radius:11px;overflow:hidden}
+ .navbox{box-shadow:none;border-radius:0}.navbox+.navbox{border-top:1px solid var(--line)}
+ .navbox button{width:43px;height:43px;color:#2a4260}.navbox svg{width:19px}
+ #legend{display:flex;gap:9px 13px;left:var(--gap);bottom:22px;max-width:calc(100% - 85px);padding:10px 12px;border:0;border-radius:12px;line-height:18px}
+ .key{font-size:.813rem;gap:5px}.key .dot{width:8px;height:8px}
+ .credit{font-size:.725rem;bottom:3px;right:9px}
+ .pin svg{width:25px;height:32px}.pin{margin-top:-34px}
+ .pin strong,.cluster strong{font-size:.75rem}
+ .cluster{width:30px;height:30px;margin:-15px 0 0 -15px;border-width:2px;font-size:.875rem;box-shadow:0 0 0 4px color-mix(in srgb,var(--s) 17%,transparent),0 2px 4px #14366536}
+ .cluster:before{content:'';position:absolute;inset:-7px;border-radius:50%}
+ main #side{flex:none;border:0;box-shadow:none}
+ main:not(.listed) #directory,main.listed #updated,main.inSchool #updated{display:none}
+ main:not(.inSchool):not(.listed) #updated{display:flex;justify-content:space-between;padding:9px 14px calc(10px + var(--safe));font-size:.76rem;gap:4px;color:#536781;background:white}
+ #updated strong{font-weight:550;display:flex;gap:4px;align-items:center}
+ #updated.offline:after{content:none}#updated.offline span:after{content:' · Offline';color:#ab5221}
+ main.listed #map:after{content:'';position:absolute;inset:0;background:#28455c22;z-index:2}
+ main.listed #map :is(#nav,#legend){visibility:hidden}
+ main.listed #side{position:absolute;inset:calc(var(--summary) + var(--gap) * 2) 0 0;box-shadow:0 -3px 21px #152e501d;border-radius:20px 20px 0 0}
+ main.inSchool #side{position:absolute;inset:0;border-radius:0;box-shadow:none}
+ main.inSchool #map{visibility:hidden}
+ #sidehead{padding:0 16px 13px;flex:none}
+ .titlebar{gap:6px;margin-bottom:9px;min-height:44px;touch-action:none}
+ #sidehead:before{content:'';display:block;width:35px;height:4px;border-block:6px solid transparent;background:#d8dfe7;background-clip:padding-box;border-radius:9px;margin:auto;touch-action:none}
+ #sidehead{touch-action:none}#sidehead .find{touch-action:auto}
+ #sidehead h1{display:block;font-size:1.125rem;letter-spacing:-.35px;line-height:1.2;margin-right:auto}
+ #directory #sidehead h1 small{display:block;color:#566a81;background:none;font-size:.765rem;font-weight:460;padding:0;margin-top:3px}
+ #toSchools,#sort{display:flex;flex:none;min-height:44px;white-space:nowrap;gap:4px;font-size:.875rem}
+ #sort{padding:0 5px}#toSchools{color:#2e4c70;margin:0;padding:0 0 0 7px}
+ .search,.control{height:44px;border-radius:11px}
+ input[type=search],.control select,.prog textarea{font-size:1rem}
+ input[type=search]::placeholder{font-size:.9rem}
+ #filter{width:auto;max-width:142px;padding-inline:10px 27px}
+ #list,.scroll{padding-bottom:calc(22px + var(--safe));overflow-anchor:none}
+ .school,.school.programRow{min-height:72px;gap:11px;padding:12px 14px 12px 16px}
+ .school:after{left:16px;right:16px}.school .mono{width:38px;height:38px;border-radius:11px}
+ .school .name{font-size:1rem;line-height:1.28}.school .programTitle{font-size:.875rem;line-height:1.3}
+ .school .meta{margin-top:4px;font-size:.82rem}
+ .school .stateLine{flex-shrink:1}
+ .empty{padding-top:clamp(24px,7vh,56px)}
+ .empty h3{font-size:1rem}.empty .secondary{border:0;color:var(--blue);box-shadow:none;min-height:44px}
+ .sectionHead{padding:1px 13px 1px 8px;flex:none}
+ .sectionHead button{min-height:44px;gap:4px;color:var(--blue)}
+ .scroll{padding-top:18px}.identity{padding-bottom:16px}
+ .identity h2{font-size:1.25rem}.identity .mono{height:44px;width:44px}
+ .identity .location,.identity .campusClock{font-size:.875rem;margin-top:5px}
+ .choice{padding:15px 14px;border-radius:13px}.choice .stateLine{margin-top:6px}
+ .detailLabel{margin:16px 0 12px;font-size:1.05rem;color:var(--ink)}
+ .nearby h2{font-size:1.25rem;margin:18px 16px 8px}.nearby{padding:0 0 var(--safe)}
+ #campusMap{display:block;width:100%;height:clamp(126px,22dvh,190px);border-radius:12px;margin-bottom:16px}
+ #detail .portalLink{min-height:40px;margin-top:0}
+ #detail .portalLink+.timeline{margin-top:6px}
+ #notice{bottom:calc(20px + var(--safe))}
+}
+@media (max-width:360px){
+ header{padding:0 8px 0 12px}.tools.view .username{display:none}
+ :root{--gap:8px}
+ #overview .metric small{font-size:.77rem;gap:0}
+ #overview .metric small svg{width:12px}
+ #sidehead{padding-inline:12px}#sidehead h1{font-size:1rem}
+ #toSchools,#sort{font-size:.8125rem;padding-left:2px}
+ #sort svg{display:none}
+ .school,.school.programRow{padding-inline:12px;gap:9px}
+ .find{gap:6px}#filter{max-width:132px}
+ #legend{gap:6px 10px;padding-inline:9px}
+ main:not(.inSchool):not(.listed) #updated{padding-inline:9px}
+}
+@media (max-height:555px) and (max-width:760px), (max-height:500px) and (max-width:960px) and (pointer:coarse){
+ :root{--bar:44px;--gap:7px;--summary:54px}
+ #overview .metric>div{flex-direction:row;gap:6px}
+ #overview .metric b{font-size:1.12rem}#overview .metric b svg{display:none}
+ main:not(.inSchool):not(.listed) #updated{display:none}
+ #sidehead{padding-bottom:6px}.titlebar{margin-bottom:3px}
+ #legend{max-width:33%;padding:7px 9px;gap:3px 10px}
+ .navbox button{width:39px;height:39px}
+}
+@media(max-width:440px) and (max-height:555px){
+ #overview .metric>div{flex-direction:column;gap:1px}
+}
+@media (prefers-reduced-motion:no-preference){
+ @keyframes revealSheet{from{transform:translateY(26px);opacity:.65}}
+ main.listed #side{animation:revealSheet .2s ease-out}
+}
 </style>
 </head>
 <body>
@@ -273,5 +381,5 @@ dialog p{color:#596a80;font-size:.94rem;margin:10px 0 16px}.check{display:flex;a
 </main>
 <dialog id="modal"></dialog><div id="notice" role="status" hidden></div>
 <div id="wait" role="status"><div><i></i><h2>PhD Atlas · Fall 2027</h2><span>Loading the application map…</span><noscript>Enable JavaScript to view the map.</noscript></div></div>
-<script src="./atlas.js?v=7" defer></script>
+<script src="./atlas.js?v=8" defer></script>
 </body></html>
