@@ -13,6 +13,7 @@ const codes={
  waiting:['Awaiting decision','等待结果','#2863db'],interview:['Interview','面试','#8856ce'],waitlist:['Waitlisted','候补','#c17914'],offer:['Offer','收到录取','#0a9874'],accepted:['Accepted','已接受录取','#007e65'],declined:['Declined','谢绝录取','#677b92'],rejected:['Rejected','未录取','#c34c60'],withdrawn:['Withdrawn','已撤回','#708090'],check:['Follow-up','待跟进','#e78722'],submitted:['Submitted','已提交','#527fb2'],pending:['Unconfirmed','待确认','#8993a1'],hidden:['Not shared','未公开','#8993a1']
 };
 const icons={
+ link:'<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
  note:'<path d="M15 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11l5-5V5a2 2 0 0 0-2-2zM8 8h8M8 12h5m2 9v-6h6"/>',
  eye:'<path d="M2 12c2-4 5.4-7 10-7s8 3 10 7c-2 4-5.4 7-10 7s-8-3-10-7Z"/><circle cx="12" cy="12" r="3"/>',
  pencil:'<path d="m15 5 4 4m-16 12 5-1 12-12a2.83 2.83 0 0 0-4-4L4 16Z"/>',
@@ -211,6 +212,28 @@ function sharedPanel(p){
  return '<section class="timeline sharedBlock"><div class="timelineHead"><h4>'+icon('note',16)+title+'</h4></div>'+body+'</section>'
 }
 
+function portalLink(p){
+ if(!p.portal)return '';
+ let url;
+ try{url=new URL(p.portal)}catch{return ''}
+ if(url.protocol!=='https:'||url.username||url.password)return '';
+ return '<a class="portalLink" href="'+html(url.href)+'" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">'+icon('link',15)+t('Application portal','申请入口')+'</a>'
+}
+// A submission deadline is never an event date. Only actual step dates use the timeline stamp.
+function deadlineDate(iso){
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(iso))return '';
+ const d=new Date(iso+'T12:00:00');
+ if(!Number.isFinite(+d))return '';
+ const short=d.toLocaleDateString(t('en-US','zh-CN'),{month:'short',day:'numeric'});
+ return '<time datetime="'+iso+'" title="'+date(iso)+'">'+short+'</time>'
+}
+function submissionDeadline(p,key){
+ if(key!=='submitted'||!p.due)return '';
+ const due=deadlineDate(p.due),other=deadlineDate(p.withoutAidDue);
+ if(!due)return '';
+ const line=other?t('DDL: '+due+' with aid · '+other+' without aid','申请资助截止 '+due+' · 无资助截止 '+other):t('DDL: ','截止日期 · ')+due;
+ return '<span class="submissionDue">'+line+'</span>'
+}
 function timeline(p){
  if(p.status==='hidden')return '<div class="privateState">'+icon('lock',15)+stateText('hidden')+'</div>';
  const steps=p.steps.map(({key,date:day},i)=>{
@@ -218,9 +241,9 @@ function timeline(p){
   const label=current?(final?t('Final','最终结果'):t('Current','当前')):t('Completed','已完成');
   const stepIcon=(!current||final)?icon('check',14):'<i></i>';
   const stamp=day?'<time datetime="'+day+'">'+date(day)+'</time>':'';
-  return '<li data-key="'+key+'" class="step '+(current?'current':'done')+'" style="--tone:'+color(key)+'" '+(current?'aria-current="step"':'')+'><span class="node">'+stepIcon+'</span><span class="stepTitle">'+stateText(key)+(current?stamp:'')+'</span>'+(current?'<span class="here">'+label+'</span>':stamp||'<span class="complete">'+label+'</span>')+'</li>'
+  return '<li data-key="'+key+'" class="step '+(current?'current':'done')+'" style="--tone:'+color(key)+'" '+(current?'aria-current="step"':'')+'><span class="node">'+stepIcon+'</span><span class="stepTitle">'+stateText(key)+(current?stamp:'')+'</span>'+(current?'<span class="here">'+label+'</span>':stamp||'<span class="complete">'+label+'</span>')+submissionDeadline(p,key)+'</li>'
  });
- for(const [key,title,sub] of future(p))steps.push('<li class="step future" data-key="'+key+'"><span class="node"></span><span class="stepTitle">'+title+'</span>'+(sub?'<span class="condition">'+sub+'</span>':'')+'</li>');
+ for(const [key,title,sub] of future(p))steps.push('<li class="step future" data-key="'+key+'"><span class="node"></span><span class="stepTitle">'+title+'</span>'+(sub?'<span class="condition">'+sub+'</span>':'')+submissionDeadline(p,key)+'</li>');
  return '<section class="timeline"><div class="timelineHead"><h4>'+t('Application timeline','申请进度')+'</h4>'+(D.owner?btn('editSteps','pencil',t('Update','更新进度'),'editSteps',true):'')+'</div><ol>'+steps.join('')+'</ol></section>'
 }
 function showProgram(pid){
@@ -261,7 +284,7 @@ function detail(){
  const back=category?t(categoryName(category),'返回'+categoryName(category)+'列表'):deep?t('All programs','返回项目列表'):t('All universities','返回院校列表');
  const nav='<div class="sectionHead"><button class="back" id="back">'+icon('left')+back+'</button><div class="flex">'+btn('prev','left',deep?t('Previous program','上一个项目'):t('Previous university','上一所'))+(deep&&j>=0?'<span class="pageNo">'+(j+1)+' / '+n+'</span>':'')+btn('next','right',deep?t('Next program','下一个项目'):t('Next university','下一所'))+'</div></div>';
  const identity='<div class="identity">'+mark(s)+'<div><h2>'+html(s.name)+'</h2><div class="location flex">'+icon('pin',15)+html(fullLocation(s.city))+'</div></div></div>';
- const body=p?'<article class="prog" data-current="'+p.id+'"><h3>'+html(p.title)+'</h3>'+(D.owner?dueLine(p):'')+timeline(p)+sharedPanel(p)+(D.owner?editPanel(p):'')+'</article>':
+ const body=p?'<article class="prog" data-current="'+p.id+'"><h3>'+html(p.title)+'</h3>'+portalLink(p)+timeline(p)+sharedPanel(p)+(D.owner?editPanel(p):'')+'</article>':
   '<div class="detailLabel">'+t('Choose a program','选择申请项目')+'<span class="nprog">'+ps.length+'</span></div>'+ps.map(q=>'<button class="choice" data-program="'+q.id+'"><span><span class="choiceName">'+html(q.title)+'</span><span class="stateLine">'+dot(q.status)+stateText(q.status)+'</span></span>'+icon('right')+'</button>').join('');
  $('detail').innerHTML=nav+'<div class="scroll">'+identity+body+'</div>';
  $('back').onclick=goBack;

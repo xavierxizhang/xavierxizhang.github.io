@@ -126,7 +126,7 @@ dialog p{color:#596a80;font-size:.94rem;margin:10px 0 16px}.check{display:flex;a
 .choice>svg{color:#7586a0}.choice:hover,.choice:focus-visible{background:#f6f9ff;border-color:#93b5f2}.choice:hover>svg{color:var(--blue)}
 .prog{border:none;padding:0;margin:20px 0 0}
 .prog h3{font-size:1.17rem;letter-spacing:-.35px;line-height:1.32}
-.due,.privateState{display:flex;align-items:center;gap:6px;color:#64738a;font-size:.84rem;margin-top:8px}
+.privateState{display:flex;align-items:center;gap:6px;color:#64738a;font-size:.84rem;margin-top:8px}
 .privateState{margin-top:19px}
 .timeline{border:1px solid #dee6ef;border-radius:16px;overflow:hidden;margin-top:20px;box-shadow:0 2px 5px #16336105}
 .timelineHead{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #e8edf4;background:#f8fafd;min-height:49px}
@@ -147,6 +147,11 @@ dialog p{color:#596a80;font-size:.94rem;margin:10px 0 16px}.check{display:flex;a
 .current .node i{height:9px;width:9px;border-radius:50%;background:#fff}
 .here{background:color-mix(in srgb,var(--tone) 10%,white);color:color-mix(in srgb,var(--tone) 75%,#0f1729);border-radius:12px;white-space:nowrap;font-size:.76rem;font-weight:600;padding:2px 9px;line-height:19px}
 .stepTitle time{display:block;letter-spacing:0;line-height:19px;margin-top:2px}
+.portalLink{display:inline-flex;align-items:center;gap:5px;color:#2359bf;text-decoration:none;border-radius:4px;font-size:.875rem;font-weight:540;line-height:1.5;margin-top:5px;padding:3px 0}
+.portalLink:hover,.portalLink:focus-visible{text-decoration:underline;text-underline-offset:3px}
+.portalLink:focus-visible{outline:3px solid #407aff8c;outline-offset:3px}
+.submissionDue{grid-column:2/-1;margin-top:1px;font-size:.79rem;font-weight:400;line-height:1.4;color:#63748b}
+.step .submissionDue time{font:inherit;color:inherit;white-space:nowrap}
 .future .node{border:2px solid #c8d3e1;background:white;width:15px;height:15px;margin:4px}
 .future .stepTitle{color:#667589;font-weight:490}
 .future[data-key="decision"] .condition{grid-column:2/-1;line-height:1.38;margin-top:2px}
@@ -155,7 +160,7 @@ dialog p{color:#596a80;font-size:.94rem;margin:10px 0 16px}.check{display:flex;a
 .prog textarea{display:block;min-height:70px;resize:vertical}
 .prog .saveHint{font-size:.77rem;margin-top:6px;color:#708199}
 @media(max-width:1200px){.step{gap:0 8px}.timeline ol{padding:18px 14px}.scroll{padding:19px}.timelineHead{padding:12px 14px}}
-@media(max-height:765px),(max-width:760px){.scroll{padding:16px 18px}.sectionHead{padding:7px 12px}.identity{padding-bottom:13px}.identity h2{font-size:1.11rem}.identity .mono{width:41px;height:41px}.prog{margin-top:13px}.prog h3{font-size:1.06rem}.timeline{margin-top:14px}.timelineHead{min-height:42px;padding-block:9px}.timeline ol{padding-block:15px}.step:not(:last-child){padding-bottom:15px}.due{margin-top:5px}}
+@media(max-height:765px),(max-width:760px){.scroll{padding:16px 18px}.sectionHead{padding:7px 12px}.identity{padding-bottom:13px}.identity h2{font-size:1.11rem}.identity .mono{width:41px;height:41px}.prog{margin-top:13px}.prog h3{font-size:1.06rem}.timeline{margin-top:14px}.timelineHead{min-height:42px;padding-block:9px}.timeline ol{padding-block:15px}.step:not(:last-child){padding-bottom:15px}}
 @media(max-width:760px){main.inSchool #map{height:clamp(132px,28%,300px)}main.inSchool #overview{display:none}main.inSchool #nav{bottom:19px}.stepTitle{font-size:.9rem}.prog .saveHint{padding-bottom:8px}}
 @media(max-width:360px){.timeline ol{padding-inline:10px}.step{gap:0 7px}.stepTitle{font-size:.84rem}.here{padding-inline:7px}.timelineHead h4{font-size:.87rem}.scroll{padding-inline:13px}}
 /* Timeline editor */
@@ -266,5 +271,5 @@ dialog p{color:#596a80;font-size:.94rem;margin:10px 0 16px}.check{display:flex;a
 </main>
 <dialog id="modal"></dialog><div id="notice" role="status" hidden></div>
 <div id="wait" role="status"><div><i></i><h2>PhD Atlas · Fall 2027</h2><span>Loading the application map…</span><noscript>Enable JavaScript to view the map.</noscript></div></div>
-<script src="./atlas.js?v=5" defer></script>
+<script src="./atlas.js?v=6" defer></script>
 </body></html>
