@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>山东大学美签</title>
+  <meta name="application-name" content="SDU US Visa">
+  <meta name="description" content="山东大学 F1、J1 美国签证匿名案例，按赴美专业和签证结果浏览面签经历。">
+  <link rel="stylesheet" href="assets/style.css">
+  <script src="assets/data.js" defer></script>
+  <script src="assets/app.js" defer></script>
+</head>
+<body>
+  <main>
+    <section class="hero" aria-labelledby="heading">
+      <a class="art" href="assets/photo.html" aria-label="山东大学中心校区南门照片署名与许可">
+        <img src="assets/sdu-gate.jpg" alt="山东大学中心校区南门与知新楼">
+      </a>
+      <div class="wrap hero-content">
+        <div class="intro">
+          <h1 id="heading">山东大学美签</h1>
+          <p><span>收录 2026 年 10 月 22 日之后</span><wbr><span>面签或出结果的 F1 / J1 签证案例</span></p>
+          <div class="date">数据更新于 <time id="generated"></time></div>
+        </div>
+      </div>
+    </section>
+    <div class="wrap content">
+      <section class="panel overview" aria-labelledby="news-title">
+        <div class="news">
+          <h2 id="news-title">目前已知消息</h2>
+          <ul>
+            <li>2026 年 10 月 22 日，美国国务院<a href="https://www.nafsa.org/professional-resources/advisers-manual-360#:~:text=Expansion%20of%20Institutions%20and%20Study%20Fields" target="_blank" rel="noopener">更新签证指引</a>，扩大了<a href="https://www.govinfo.gov/content/pkg/STATUTE-134/pdf/STATUTE-134-Pg5279.pdf" target="_blank" rel="noopener">第 10043 号总统公告</a>涉及的院校和专业范围。该公告是签证官拒绝部分中国学生和研究人员 F、J 签证申请的依据之一。</li>
+            <li>山东大学被列入美国的<a href="https://fsapartners.ed.gov/sites/default/files/2026-11/Joint%20StateEDLettertoUniversitiesResearchSecurity11.17.pdf#page=4" target="_blank" rel="noopener">1286 名单</a>和美国众议院特别委员会报告列出的<a href="https://chinaselectcommittee.house.gov/sites/evo-subsites/selectcommitteeontheccp.house.gov/files/evo-media-document/from-ph.d-to-pla-report_final.pdf" target="_blank" rel="noopener">58 所高校</a>名单。两份名单涉及学术合作和科研资助，与 10043 的适用范围可能有交集。美方未公开完整院校名单，<strong>目前尚无公开文件证实山大被纳入 10043。</strong></li>
+          </ul>
+          <div class="participate">
+            <h2>校友参与</h2>
+            <p>请在小红书搜索 <strong class="contact">5388840187</strong>，私信联系我。</p>
+          </div>
+          <ul>
+            <li><strong>提交案例</strong>　欢迎在 2026 年 10 月 22 日之后收到 F1 或 J1 签证结果的山大校友分享经历。你可以直接在小红书私信我，也可以入群后填写案例。</li>
+            <li><strong>申请入群</strong>　想加入山大美签校友群，请在私信中注明专业和入学年份（如“计算机，2022 级”），方便核实校友身份，避免中介混入。</li>
+          </ul>
+          <p class="sources">案例来自<a href="https://usvisastats.github.io/?lang=zh" target="_blank" rel="noopener">美签 F1/J1 Case 汇总</a>和山大美签校友群，仅供参考。</p>
+        </div>
+        <div class="stats" id="stats" role="group" aria-label="按签证结果查看案例"></div>
+      </section>
+      <section class="panel matrix">
+        <div class="bar">
+          <h2>专业与签证结果</h2>
+          <div class="segments" id="visa" role="group" aria-label="签证类型">
+            <button data-visa="" aria-pressed="true">全部</button><button data-visa="F1" aria-pressed="false">F1</button><button data-visa="J1" aria-pressed="false">J1</button>
+          </div>
+        </div>
+        <div id="table"></div>
+        <button id="expand" aria-expanded="false" aria-controls="table"></button>
+      </section>
+      <section id="cases" aria-labelledby="cases-heading">
+        <div class="bar">
+          <h2 id="cases-heading">全部案例 <span class="counter" id="count"></span></h2>
+          <div class="segments" id="sort" role="group" aria-label="案例排序">
+            <button data-sort="result" aria-pressed="true">出结果时间</button>
+            <button data-sort="interview" aria-pressed="false">面签时间</button>
+          </div>
+        </div>
+        <div id="filter" aria-live="polite"></div>
+        <div id="list"></div>
+      </section>
+    </div>
+  </main>
+  <noscript>请启用 JavaScript 查看案例。</noscript>
+</body>
+</html>
