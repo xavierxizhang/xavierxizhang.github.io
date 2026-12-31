@@ -5,16 +5,21 @@ const labels = {all:'案例总数',approved:'过签',pending:'Check 中',refused
 const outcomes = Object.keys(labels).slice(1);
 $('generated').textContent = generated.slice(0,10).replaceAll('-','.');
 $('generated').dateTime = generated.slice(0,10);
-const state = { visa:'', field:'', outcome:'all', expanded:false, sort:'result' };
+const state = { visa:'', field:'', outcome:'all', expanded:false, sort:'interview', ascending:false };
 const join = (...parts) => parts.flat().filter(Boolean).join('、');
 const esc = value => String(value ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const statusOf = c => outcomes.includes(c.outcome) ? c.outcome : 'other';
 const matching = (rows, key) => key === 'all' ? rows : rows.filter(c => statusOf(c) === key);
 const subset = () => cases.filter(c => !state.visa || c.visa_type?.endsWith(state.visa));
+function compareDates(a,b) {
+  // Keep pending or missing dates last in either direction.
+  if (!a || !b) return Number(!a) - Number(!b);
+  return state.ascending ? a.localeCompare(b) : b.localeCompare(a);
+}
 function visibleCases() {
   const key = state.sort;
   return matching(subset(),state.outcome).filter(c => !state.field || c.fields.includes(state.field))
-    .sort((a,b) => (b[key] || '').localeCompare(a[key] || '') || (b.interview || '').localeCompare(a.interview || ''));
+    .sort((a,b) => compareDates(a[key], b[key]) || compareDates(a.interview, b.interview));
 }
 function renderStats(rows){
   $('stats').innerHTML = Object.entries(labels).map(([key,label])=>{
@@ -134,6 +139,13 @@ $('sort').onclick = e=>{
   if(!button || state.sort === button.dataset.sort) return;
   state.sort = button.dataset.sort;
   document.querySelectorAll('[data-sort]').forEach(b=>b.setAttribute('aria-pressed', b === button));
+  renderList();
+};
+$('direction').onclick = ()=>{
+  state.ascending = !state.ascending;
+  const button = $('direction');
+  button.textContent = state.ascending ? '正序' : '倒序';
+  button.title = state.ascending ? '当前正序，点击切换为倒序' : '当前倒序，点击切换为正序';
   renderList();
 };
 function drill(e){
