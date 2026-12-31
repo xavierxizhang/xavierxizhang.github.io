@@ -1,5 +1,5 @@
 window.SDU_DATA = {
-  "generated": "2026-12-30",
+  "generated": "2026-12-31",
   "cutoff": "2026-10-22",
   "fields": [
     "AI / CS",
@@ -10,7 +10,7 @@ window.SDU_DATA = {
     "生物 / 医学",
     "物理 / 数学",
     "土木 / 环境 / 地学",
-    "商科 / Econ",
+    "商科 / 经济",
     "人文社科",
     "艺术",
     "其他"
@@ -22,6 +22,7 @@ window.SDU_DATA = {
       "location": "武汉",
       "status": "当场拒签 212(f)",
       "outcome": "refused",
+      "refusal_code": "212(f)",
       "asked": [
         "学校",
         "资助",
@@ -89,9 +90,9 @@ window.SDU_DATA = {
       "had_check": true,
       "csc": "否",
       "fields": [
-        "商科 / Econ"
+        "商科 / 经济"
       ],
-      "fieldNote": "原问卷合并了商科、人文社科和艺术。本站根据填报的「stem phd 非敏感」将其归入商科 / Econ，具体专业未经确认。",
+      "fieldNote": "原问卷合并了商科、人文社科和艺术。本站根据填报的补充说明将其归入商科 / 经济，具体专业未经确认。",
       "interview": "2026-11-19",
       "result": "2026-11-19",
       "method": null
@@ -103,6 +104,7 @@ window.SDU_DATA = {
       "status": "Check后拒签 212(f)",
       "outcome": "refused",
       "check_days": 48,
+      "refusal_code": "212(f)",
       "asked": [
         "研究方向",
         "Study plan",
@@ -272,10 +274,12 @@ window.SDU_DATA = {
         "生物 / 医学"
       ],
       "specialty": "BME",
+      "purpose": "PhD",
+      "slip": "绿单",
       "field_us": [
         "生物医学工程（BME）"
       ],
-      "status": "Check中 · 绿单",
+      "status": "Check中",
       "outcome": "pending",
       "supplement": "面签时未要求补材料，后来邮件询问进度时被要求补交四件套。",
       "notes": "签证系统的更新日期仍为面签当天（12 月 2 日）。"
@@ -298,6 +302,7 @@ window.SDU_DATA = {
       "education": "山东大学 · EE",
       "purpose": "PhD",
       "status": "Check后通过（Issued）",
+      "had_check": true,
       "outcome": "approved"
     },
     {

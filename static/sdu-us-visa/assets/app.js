@@ -51,10 +51,26 @@ function school(c) {
   return ['undergrad','master','phd'].map((key,i)=>{
     const name = join(c[key]);
     if(!name || /^(无.+学校|赴美读.+（本次）)$/.test(name))return '';
-    return ['本科','硕士','博士'][i]+' · '+name+(c.studying?.includes(key)?'（在读）':'');
+    return ['本科','硕士','PhD'][i]+' · '+name+(c.studying?.includes(key)?'（在读）':'');
   }).filter(Boolean).join('，');
 }
-const purpose = c => ({'Visiting scholar':'访问学者',Postdoc:'博士后',Master:'硕士',PhD:'博士'}[c.purpose] || c.purpose_other || c.purpose);
+function purpose(c) {
+  const raw = (c.purpose_other || c.purpose || '').trim();
+  const stage = raw.toLowerCase().replace(/[.\s-]/g, '');
+  return ({
+    phd:'PhD', '博士':'PhD', '博士生':'PhD',
+    postdoc:'postdoc', postdoctoral:'postdoc', '博士后':'postdoc',
+    predoc:'predoc', predoctoral:'predoc', '博士前':'predoc',
+    visitingscholar:'访问学者', master:'硕士'
+  })[stage] || raw;
+}
+function reviewText(c) {
+  if (c.check_days != null) {
+    return c.outcome === 'pending' ? `填报时已 Check ${c.check_days} 天` : `Check ${c.check_days} 天`;
+  }
+  if (c.had_check && c.outcome !== 'pending') return '经 Check 后' + labels[statusOf(c)];
+  return c.outcome === 'other' ? c.status : '';
+}
 const resultText = c => c.result ? c.result+(c.method?'（'+c.method+'）':'') : c.outcome==='pending'?'尚未出结果':'未填写';
 function card(c) {
   const key = statusOf(c);
@@ -64,8 +80,6 @@ function card(c) {
   const field = c.fields.join('、');
   const title = c.specialty ? field + ' · ' + c.specialty : field;
   const entry = (name,content) => content ? `<dt>${name}</dt><dd>${esc(content)}</dd>` : '';
-  const check = c.check_days != null && c.had_check ? ' · '+(key==='pending'?'填报时 ':'')+c.check_days+' 天' : '';
-  const status = c.status.replace(/^Check/, 'Check ').replace('拒签 其它代码','拒签 其他代码');
   const details = `
       ${entry('原填方向',join(c.field_us,c.field_us_other,c.field_us_detail))}
       ${entry('分类说明',c.fieldNote)}
@@ -79,10 +93,18 @@ function card(c) {
       ${entry('结果补充',join(c.status_note,c.status_other,c.card_note))}
       ${entry('个人分享',c.notes)}`.trim();
   return `<article class="panel case">
-    <div class="casehead"><span class="badge ${key}">${esc(status)}${check}</span></div>
+    <div class="casehead"><span class="badge ${key}">${labels[key]}</span></div>
     <div class="caseTitle"><strong>${esc(title)}</strong><span>${esc(visa)}</span></div>
     ${meta ? `<div class="meta">${meta}</div>` : ''}
-    <dl>${entry('面签时间',c.interview)}${entry('出结果时间',resultText(c))}${entry('签证有效期',join(c.validity,c.validity_other).replace(/^(\d+)年签$/, '$1 年'))}${entry('教育经历',c.education || school(c))}</dl>
+    <dl>
+      ${entry('面签时间',c.interview)}
+      ${entry('出结果时间',resultText(c))}
+      ${entry('审核情况',reviewText(c))}
+      ${entry('面签回执',c.slip)}
+      ${entry('拒签条款',c.refusal_code)}
+      ${entry('签证有效期',join(c.validity,c.validity_other).replace(/^(\d+)年签$/, '$1 年'))}
+      ${entry('教育经历',c.education || school(c))}
+    </dl>
     ${details ? `<details><summary><span>查看详情</span><span>收起详情</span></summary><dl>${details}</dl></details>` : ''}
   </article>`;
 }
